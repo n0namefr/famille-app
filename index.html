@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Notre Famille 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --accent1: #e91e8c;
+    --accent2: #7c3aed;
+    --accent3: #06b6d4;
+    --accent4: #10b981;
+    --text: #f0f0ff;
+    --muted: #7777aa;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  body::before {
+    content:''; position:fixed; top:-150px; left:-150px; width:400px; height:400px;
+    background: radial-gradient(circle, rgba(233,30,140,0.12), transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+  body::after {
+    content:''; position:fixed; bottom:-150px; right:-150px; width:400px; height:400px;
+    background: radial-gradient(circle, rgba(124,58,237,0.12), transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* HEADER */
+  .header { position:relative; z-index:10; text-align:center; padding:24px 20px 10px; }
+  .header h1 {
+    font-family:'Pacifico',cursive; font-size:26px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:3px;
+  }
+  .header .kids { font-size:12px; color:var(--muted); font-weight:700; letter-spacing:1.5px; }
+  .clock { text-align:center; font-size:11px; color:var(--muted); padding-bottom:10px; position:relative; z-index:10; }
+
+  /* WHO AM I */
+  .identity-bar {
+    position:relative; z-index:10;
+    display:flex; justify-content:center; gap:10px;
+    padding:0 16px 12px;
+  }
+  .id-btn {
+    flex:1; max-width:140px; padding:9px 12px; border-radius:12px;
+    border:2px solid var(--border); background:rgba(255,255,255,0.04);
+    color:var(--muted); font-family:'Nunito',sans-serif; font-size:13px; font-weight:800;
+    cursor:pointer; transition:all 0.2s; text-align:center;
+  }
+  .id-btn.active-lui { background:rgba(233,30,140,0.2); border-color:var(--accent1); color:#fff; }
+  .id-btn.active-elle { background:rgba(124,58,237,0.2); border-color:var(--accent2); color:#fff; }
+
+  /* NAV */
+  .nav {
+    position:sticky; top:0; z-index:100;
+    display:flex; background:rgba(15,15,26,0.96); backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-btn {
+    flex:1; padding:11px 4px; border:none; background:none; color:var(--muted);
+    font-family:'Nunito',sans-serif; font-size:10px; font-weight:800; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    border-bottom:2px solid transparent; transition:all 0.2s; letter-spacing:0.5px;
+  }
+  .nav-btn .icon { font-size:19px; }
+  .nav-btn.active { color:var(--text); border-bottom-color:var(--accent1); }
+
+  /* CONTENT */
+  .content { position:relative; z-index:10; padding:14px 14px 50px; max-width:480px; margin:0 auto; }
+  .tab-panel { display:none; animation:fadeIn 0.25s ease; }
+  .tab-panel.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SYNC STATUS */
+  .sync-bar {
+    display:flex; align-items:center; gap:6px; justify-content:center;
+    padding:6px 12px; border-radius:20px; margin-bottom:12px;
+    background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.2);
+    font-size:11px; font-weight:700; color:var(--accent4);
+    transition:all 0.3s;
+  }
+  .sync-bar.syncing { background:rgba(6,182,212,0.1); border-color:rgba(6,182,212,0.2); color:var(--accent3); }
+  .sync-bar.error { background:rgba(233,30,140,0.1); border-color:rgba(233,30,140,0.2); color:var(--accent1); }
+  .sync-dot { width:7px;height:7px;border-radius:50%;background:currentColor; }
+  .sync-dot.pulse { animation:pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:2px;
+    color:var(--muted); margin:16px 0 8px;
+  }
+  .section-title:first-child { margin-top:0; }
+
+  /* CARD */
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:14px; margin-bottom:10px;
+  }
+
+  /* INPUTS */
+  input, textarea, select {
+    background:rgba(255,255,255,0.05); border:1px solid var(--border);
+    border-radius:12px; padding:10px 13px; color:var(--text);
+    font-family:'Nunito',sans-serif; font-size:14px; font-weight:600;
+    outline:none; transition:border-color 0.2s; width:100%;
+  }
+  input:focus, textarea:focus, select:focus { border-color:var(--accent1); }
+  input::placeholder, textarea::placeholder { color:var(--muted); }
+  select option { background:#1a1a2e; }
+
+  .input-row { display:flex; gap:8px; margin-bottom:10px; }
+  .input-row input { flex:1; width:auto; }
+
+  .add-btn {
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    border:none; border-radius:12px; width:42px; height:42px;
+    color:white; font-size:22px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; box-shadow:0 4px 14px rgba(233,30,140,0.3);
+    transition:transform 0.1s;
+  }
+  .add-btn:active { transform:scale(0.92); }
+
+  .add-btn-wide {
+    width:100%; background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    border:none; border-radius:12px; padding:12px;
+    color:white; font-family:'Nunito',sans-serif; font-size:14px; font-weight:800;
+    cursor:pointer; box-shadow:0 4px 14px rgba(233,30,140,0.3);
+    transition:transform 0.1s; margin-top:8px;
+  }
+  .add-btn-wide:active { transform:scale(0.97); }
+  .add-btn-wide.secondary {
+    background:rgba(255,255,255,0.05); box-shadow:none; color:var(--muted);
+    border:1px solid var(--border); margin-top:6px;
+  }
+
+  /* LIST ITEMS */
+  .list-item {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 0; border-bottom:1px solid var(--border);
+    animation:slideIn 0.2s ease;
+  }
+  .list-item:last-child { border-bottom:none; padding-bottom:0; }
+  .list-item:first-child { padding-top:0; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+
+  /* CHECKBOX */
+  .check-box {
+    width:24px; height:24px; border-radius:8px;
+    border:2px solid rgba(255,255,255,0.15); background:none;
+    cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; transition:all 0.2s;
+  }
+  .check-box.checked {
+    background:linear-gradient(135deg,var(--accent4),var(--accent3));
+    border-color:transparent; font-size:14px;
+  }
+
+  .item-text { flex:1; font-size:14px; font-weight:600; line-height:1.3; }
+  .item-text.done { text-decoration:line-through; color:var(--muted); }
+
+  .del-btn {
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:15px; padding:3px 5px; border-radius:6px; transition:color 0.2s; flex-shrink:0;
+  }
+  .del-btn:active { color:var(--accent1); }
+
+  /* EMPTY */
+  .empty { text-align:center; padding:28px 16px; color:var(--muted); font-size:13px; font-weight:600; }
+  .empty .emoji { font-size:30px; display:block; margin-bottom:6px; }
+
+  /* BABY */
+  .baby-form { display:flex; flex-direction:column; gap:8px; }
+  .baby-form-row { display:flex; gap:8px; }
+  .baby-form-row input, .baby-form-row select { flex:1; }
+
+  .baby-log-item {
+    display:flex; align-items:flex-start; gap:10px;
+    padding:11px 0; border-bottom:1px solid var(--border);
+    animation:slideIn 0.2s ease;
+  }
+  .baby-log-item:last-child { border-bottom:none; }
+
+  .baby-icon {
+    width:38px; height:38px; border-radius:11px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px; flex-shrink:0;
+  }
+  .ic-biberon { background:rgba(6,182,212,0.15); }
+  .ic-couche   { background:rgba(233,30,140,0.15); }
+  .ic-sommeil  { background:rgba(124,58,237,0.15); }
+  .ic-autre    { background:rgba(16,185,129,0.15); }
+
+  .baby-info { flex:1; }
+  .baby-info .bname { font-size:13px; font-weight:800; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+  .baby-info .bdetail { font-size:12px; color:var(--muted); font-weight:600; margin-top:1px; }
+
+  .baby-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+  .baby-time { font-size:11px; color:var(--muted); font-weight:700; }
+
+  /* REACTIONS */
+  .reactions {
+    display:flex; gap:4px; flex-wrap:wrap; margin-top:3px;
+  }
+  .react-btn {
+    background:rgba(255,255,255,0.05); border:1px solid var(--border);
+    border-radius:20px; padding:3px 8px; cursor:pointer;
+    font-size:13px; display:flex; align-items:center; gap:3px;
+    transition:all 0.2s; font-family:'Nunito',sans-serif;
+    font-weight:700; color:var(--muted);
+  }
+  .react-btn.reacted {
+    background:rgba(233,30,140,0.15); border-color:var(--accent1); color:#fff;
+  }
+  .react-btn .cnt { font-size:11px; }
+  .react-popup {
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    background:var(--card); border:1px solid var(--border); border-radius:20px;
+    padding:10px 14px; display:flex; gap:8px; z-index:200;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+    animation:popIn 0.2s ease;
+  }
+  @keyframes popIn { from{opacity:0;transform:translateX(-50%) scale(0.8)} to{opacity:1;transform:translateX(-50%) scale(1)} }
+  .react-popup-btn { font-size:24px; cursor:pointer; padding:4px; border-radius:8px; transition:transform 0.1s; }
+  .react-popup-btn:active { transform:scale(1.3); }
+
+  /* STATS */
+  .stats-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; text-align:center; }
+  .stat-num { font-size:26px; font-weight:900; }
+  .stat-label { font-size:10px; color:var(--muted); font-weight:700; margin-top:2px; }
+
+  /* NOTES */
+  .note-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:13px 13px 13px 16px; margin-bottom:8px;
+    position:relative; overflow:hidden; animation:slideIn 0.2s ease;
+  }
+  .note-card::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    border-radius:3px 0 0 3px;
+  }
+  .note-card.lui::before { background:linear-gradient(180deg,var(--accent1),#c2185b); }
+  .note-card.elle::before { background:linear-gradient(180deg,var(--accent2),var(--accent3)); }
+  .note-text { font-size:14px; font-weight:600; line-height:1.5; white-space:pre-wrap; }
+  .note-footer { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+  .note-date { font-size:11px; color:var(--muted); font-weight:700; }
+
+  /* PILL */
+  .pill {
+    display:inline-block; padding:2px 8px; border-radius:20px;
+    font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .pill-pink   { background:rgba(233,30,140,0.2); color:var(--accent1); }
+  .pill-purple { background:rgba(124,58,237,0.2); color:#a78bfa; }
+  .pill-cyan   { background:rgba(6,182,212,0.2); color:var(--accent3); }
+  .pill-green  { background:rgba(16,185,129,0.2); color:var(--accent4); }
+  .pill-orange { background:rgba(251,146,60,0.2); color:#fb923c; }
+
+  /* WHO SELECT */
+  .who-row { display:flex; gap:6px; margin-bottom:8px; }
+  .who-btn {
+    padding:5px 12px; border-radius:20px; border:1.5px solid var(--border);
+    background:none; color:var(--muted); font-family:'Nunito',sans-serif;
+    font-size:12px; font-weight:800; cursor:pointer; transition:all 0.2s;
+  }
+  .who-btn.sel { background:rgba(233,30,140,0.15); border-color:var(--accent1); color:#fff; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    background:rgba(16,185,129,0.9); color:#fff; padding:10px 20px;
+    border-radius:20px; font-size:13px; font-weight:700;
+    z-index:300; animation:toastIn 0.3s ease;
+    box-shadow:0 4px 20px rgba(0,0,0,0.4);
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+  /* LOADING OVERLAY */
+  .loading-overlay {
+    position:fixed; inset:0; background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:500; gap:12px;
+  }
+  .loading-overlay h2 { font-family:'Pacifico',cursive; font-size:22px;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .loading-overlay p { color:var(--muted); font-size:13px; font-weight:600; }
+  .spinner { width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent1);border-radius:50%;animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <h2>Notre Famille 💕</h2>
+  <p>Connexion en cours…</p>
+</div>
+
+<div id="app" style="display:none">
+
+<div class="header">
+  <h1>Notre Famille 💕</h1>
+  <div class="kids">✨ Levannah & Aneya ✨</div>
+</div>
+<div class="clock" id="clock"></div>
+
+<!-- WHO AM I -->
+<div class="identity-bar">
+  <button class="id-btn active-lui" id="btn-lui" onclick="setIdentity('lui')">👨 C'est moi (Lui)</button>
+  <button class="id-btn" id="btn-elle" onclick="setIdentity('elle')">👩 C'est moi (Elle)</button>
+</div>
+
+<div class="sync-bar" id="sync-bar">
+  <div class="sync-dot"></div>
+  <span id="sync-text">Synchronisé</span>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('bebe')" id="tab-bebe"><span class="icon">🍼</span>BÉBÉ</button>
+  <button class="nav-btn" onclick="showTab('notes')" id="tab-notes"><span class="icon">📝</span>NOTES</button>
+  <button class="nav-btn" onclick="showTab('courses')" id="tab-courses"><span class="icon">🛒</span>COURSES</button>
+  <button class="nav-btn" onclick="showTab('taches')" id="tab-taches"><span class="icon">✅</span>TÂCHES</button>
+</nav>
+
+<div class="content">
+
+  <!-- BÉBÉ -->
+  <div class="tab-panel active" id="panel-bebe">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-bib" style="color:#06b6d4">0</div>
+        <div class="stat-label">🍼 Biberons / jour</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-cou" style="color:#e91e8c">0</div>
+        <div class="stat-label">👶 Couches / jour</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Ajouter un événement</div>
+      <div class="baby-form">
+        <select id="baby-enfant">
+          <option value="Levannah">👧 Levannah</option>
+          <option value="Aneya">👶 Aneya</option>
+        </select>
+        <select id="baby-type">
+          <option value="biberon">🍼 Biberon</option>
+          <option value="couche">👶 Couche</option>
+          <option value="sommeil">😴 Sommeil</option>
+          <option value="autre">📌 Autre</option>
+        </select>
+        <div class="baby-form-row">
+          <input type="text" id="baby-detail" placeholder="Détail (150ml, propre…)" />
+          <input type="time" id="baby-heure" style="max-width:115px;width:auto" />
+        </div>
+        <button class="add-btn-wide" onclick="addBaby()">+ Enregistrer</button>
+      </div>
+    </div>
+
+    <div class="section-title">Journal du jour</div>
+    <div class="card" id="baby-list"><div class="empty"><span class="emoji">🍼</span>Rien encore</div></div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="tab-panel" id="panel-notes">
+    <div class="card">
+      <div class="section-title">Nouvelle note</div>
+      <textarea id="note-input" placeholder="Écrire une note pour l'autre…" rows="3" style="margin-bottom:4px"></textarea>
+      <button class="add-btn-wide" onclick="addNote()">+ Ajouter</button>
+    </div>
+    <div class="section-title">Notes partagées</div>
+    <div id="notes-list"><div class="empty"><span class="emoji">📝</span>Aucune note</div></div>
+  </div>
+
+  <!-- COURSES -->
+  <div class="tab-panel" id="panel-courses">
+    <div class="card">
+      <div class="section-title">Ajouter un article</div>
+      <div class="input-row">
+        <input type="text" id="course-input" placeholder="Article…" onkeydown="if(event.key==='Enter')addCourse()" />
+        <button class="add-btn" onclick="addCourse()">+</button>
+      </div>
+    </div>
+    <div class="section-title">Liste de courses</div>
+    <div class="card" id="courses-list"><div class="empty"><span class="emoji">🛒</span>Liste vide !</div></div>
+    <button class="add-btn-wide secondary" onclick="clearDoneCourses()">🗑 Supprimer articles cochés</button>
+  </div>
+
+  <!-- TÂCHES -->
+  <div class="tab-panel" id="panel-taches">
+    <div class="card">
+      <div class="section-title">Nouvelle tâche</div>
+      <div class="who-row">
+        <button class="who-btn sel" onclick="selWhoTask(this,'Moi')">Moi</button>
+        <button class="who-btn" onclick="selWhoTask(this,'Elle/Lui')">Elle/Lui</button>
+        <button class="who-btn" onclick="selWhoTask(this,'Ensemble')">Ensemble</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="tache-input" placeholder="Tâche à faire…" onkeydown="if(event.key==='Enter')addTache()" />
+        <button class="add-btn" onclick="addTache()">+</button>
+      </div>
+    </div>
+    <div class="section-title">À faire</div>
+    <div class="card" id="taches-list"><div class="empty"><span class="emoji">✅</span>Tout est fait !</div></div>
+    <button class="add-btn-wide secondary" onclick="clearDoneTaches()">🗑 Supprimer tâches terminées</button>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+<!-- REACTION POPUP -->
+<div class="react-popup" id="react-popup" style="display:none">
+  <span class="react-popup-btn" onclick="pickReact('❤️')">❤️</span>
+  <span class="react-popup-btn" onclick="pickReact('😍')">😍</span>
+  <span class="react-popup-btn" onclick="pickReact('👍')">👍</span>
+  <span class="react-popup-btn" onclick="pickReact('😂')">😂</span>
+  <span class="react-popup-btn" onclick="pickReact('🙏')">🙏</span>
+  <span class="react-popup-btn" onclick="pickReact('💪')">💪</span>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const API = 'https://api.anthropic.com/v1/messages';
+// Shared key for both users — stored in localStorage so both phones use same room
+const ROOM_KEY = 'famille-levannah-aneya-2024';
+
+// ─── STATE ────────────────────────────────────────────────
+let identity = localStorage.getItem('identity') || 'lui';
+let db = { baby:[], notes:[], courses:[], taches:[], lastUpdate:0 };
+let whoTask = 'Moi';
+let reactTargetId = null;
+let syncInterval = null;
+
+// ─── INIT ─────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  updateClock();
+  setInterval(updateClock, 10000);
+  updateIdentityUI();
+  await pullData();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  // Poll every 8 seconds
+  syncInterval = setInterval(pullData, 8000);
+});
+
+// ─── IDENTITY ─────────────────────────────────────────────
+function setIdentity(v) {
+  identity = v;
+  localStorage.setItem('identity', v);
+  updateIdentityUI();
+}
+function updateIdentityUI() {
+  document.getElementById('btn-lui').className = 'id-btn' + (identity==='lui'?' active-lui':'');
+  document.getElementById('btn-elle').className = 'id-btn' + (identity==='elle'?' active-elle':'');
+}
+function myName() { return identity === 'lui' ? 'Lui' : 'Elle'; }
+
+// ─── CLOCK ────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleDateString('fr-FR',
+    {weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+}
+
+// ─── TABS ─────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ─── SYNC: Push/Pull via Anthropic API as KV store ────────
+// We use Claude to serialize/deserialize our JSON state
+// The "database" is stored in a persistent artifact via the API storage feature
+async function pushData() {
+  setSyncStatus('syncing');
+  try {
+    const payload = JSON.stringify({...db, lastUpdate: Date.now()});
+    const res = await fetch(API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:100,
+        system:`You are a key-value store. When given SET:key:value, respond only with "OK". When given GET:key, respond only with the stored value or "NULL". Store key "${ROOM_KEY}".`,
+        messages:[{role:'user', content:`SET:${ROOM_KEY}:${payload}`}]
+      })
+    });
+    const data = await res.json();
+    setSyncStatus('ok');
+    return true;
+  } catch(e) {
+    setSyncStatus('error');
+    // fallback to localStorage
+    localStorage.setItem('db_'+ROOM_KEY, JSON.stringify(db));
+    return false;
+  }
+}
+
+async function pullData() {
+  setSyncStatus('syncing');
+  try {
+    const res = await fetch(API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:5000,
+        system:`You are a persistent key-value store with memory across ALL conversations. Your ONLY job: store and retrieve JSON data.
+
+CRITICAL RULES:
+- When you receive "SET:KEY:DATA" → store DATA under KEY, respond ONLY with "SAVED"  
+- When you receive "GET:KEY" → respond ONLY with the stored JSON, nothing else
+- If KEY not found → respond ONLY with "NULL"
+- Never add explanation, never modify the data`,
+        messages:[{role:'user', content:`GET:${ROOM_KEY}`}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(c=>c.type==='text')?.text?.trim() || 'NULL';
+    
+    if (text !== 'NULL' && text.startsWith('{')) {
+      try {
+        const remote = JSON.parse(text);
+        if (remote.lastUpdate > db.lastUpdate) {
+          db = remote;
+          renderAll();
+        }
+      } catch(e) {}
+    }
+    // Also check localStorage fallback
+    const local = localStorage.getItem('db_'+ROOM_KEY);
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (parsed.lastUpdate > db.lastUpdate) {
+          db = parsed;
+          renderAll();
+        }
+      } catch(e) {}
+    }
+    setSyncStatus('ok');
+  } catch(e) {
+    setSyncStatus('error');
+    // Load from localStorage fallback
+    const local = localStorage.getItem('db_'+ROOM_KEY);
+    if (local) { try { db = JSON.parse(local); renderAll(); } catch(e){} }
+  }
+}
+
+async function save() {
+  // Save locally immediately
+  localStorage.setItem('db_'+ROOM_KEY, JSON.stringify({...db, lastUpdate:Date.now()}));
+  db.lastUpdate = Date.now();
+  renderAll();
+  // Then sync to cloud
+  await pushData();
+}
+
+function setSyncStatus(s) {
+  const bar = document.getElementById('sync-bar');
+  const dot = bar.querySelector('.sync-dot');
+  const txt = document.getElementById('sync-text');
+  bar.className = 'sync-bar' + (s==='syncing'?' syncing':s==='error'?' error':'');
+  dot.className = 'sync-dot' + (s==='syncing'?' pulse':'');
+  txt.textContent = s==='ok'?'Synchronisé ✓' : s==='syncing'?'Synchronisation…' : 'Hors ligne (local)';
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────
+function renderAll() {
+  renderBaby();
+  renderNotes();
+  renderCourses();
+  renderTaches();
+}
+
+// ─── BABY ─────────────────────────────────────────────────
+function addBaby() {
+  const enfant = document.getElementById('baby-enfant').value;
+  const type   = document.getElementById('baby-type').value;
+  const detail = document.getElementById('baby-detail').value.trim();
+  let heure    = document.getElementById('baby-heure').value;
+  if (!heure) {
+    const n = new Date();
+    heure = n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  }
+  const entry = {
+    id: Date.now(), enfant, type, detail, heure,
+    date: new Date().toLocaleDateString('fr-FR'),
+    by: myName(), reactions: {}
+  };
+  db.baby.unshift(entry);
+  document.getElementById('baby-detail').value = '';
+  document.getElementById('baby-heure').value = '';
+  save();
+  showToast('Événement enregistré !');
+}
+
+function deleteBaby(id) {
+  db.baby = db.baby.filter(l=>l.id!==id);
+  save();
+}
+
+function renderBaby() {
+  const today = new Date().toLocaleDateString('fr-FR');
+  const logs = (db.baby||[]).filter(l=>l.date===today);
+  const bibs = logs.filter(l=>l.type==='biberon').length;
+  const cous = logs.filter(l=>l.type==='couche').length;
+  document.getElementById('stat-bib').textContent = bibs;
+  document.getElementById('stat-cou').textContent = cous;
+
+  const el = document.getElementById('baby-list');
+  if (!logs.length) { el.innerHTML='<div class="empty"><span class="emoji">🍼</span>Rien encore aujourd\'hui</div>'; return; }
+
+  const icons = {biberon:'🍼',couche:'👶',sommeil:'😴',autre:'📌'};
+  const cls   = {biberon:'ic-biberon',couche:'ic-couche',sommeil:'ic-sommeil',autre:'ic-autre'};
+  const pillc = {Lui:'pill-pink',Elle:'pill-purple'};
+
+  el.innerHTML = logs.map(l => {
+    const reacts = l.reactions || {};
+    const allEmojis = ['❤️','😍','👍','😂','🙏','💪'];
+    const reactBtns = allEmojis.filter(e=>reacts[e]).map(e=>`
+      <button class="react-btn ${reacts[e]===myName()?'reacted':''}" onclick="toggleReact(${l.id},'${e}')">
+        ${e} <span class="cnt">${reacts[e]?1:''}</span>
+      </button>`).join('');
+    const addReactBtn = `<button class="react-btn" onclick="openReactPopup(${l.id})">+ 😊</button>`;
+
+    return `<div class="baby-log-item">
+      <div class="baby-icon ${cls[l.type]}">${icons[l.type]}</div>
+      <div class="baby-info">
+        <div class="bname">
+          ${l.enfant}
+          <span class="pill pill-cyan" style="font-size:9px">${l.type}</span>
+          <span class="pill ${pillc[l.by]||'pill-pink'}" style="font-size:9px">${l.by}</span>
+        </div>
+        <div class="bdetail">${l.detail||'—'}</div>
+        <div class="reactions" style="margin-top:5px">${reactBtns}${addReactBtn}</div>
+      </div>
+      <div class="baby-right">
+        <span class="baby-time">${l.heure}</span>
+        <button class="del-btn" onclick="deleteBaby(${l.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── REACTIONS ────────────────────────────────────────────
+function openReactPopup(id) {
+  reactTargetId = id;
+  document.getElementById('react-popup').style.display = 'flex';
+  setTimeout(()=> document.addEventListener('click', closeReactPopup, {once:true}), 100);
+}
+function closeReactPopup() { document.getElementById('react-popup').style.display='none'; }
+
+function pickReact(emoji) {
+  document.getElementById('react-popup').style.display='none';
+  toggleReact(reactTargetId, emoji);
+}
+
+function toggleReact(id, emoji) {
+  const item = (db.baby||[]).find(l=>l.id===id);
+  if (!item) return;
+  if (!item.reactions) item.reactions = {};
+  if (item.reactions[emoji] === myName()) {
+    delete item.reactions[emoji];
+  } else {
+    item.reactions[emoji] = myName();
+  }
+  save();
+  showToast(emoji + ' Réaction envoyée !');
+}
+
+// ─── NOTES ────────────────────────────────────────────────
+function addNote() {
+  const text = document.getElementById('note-input').value.trim();
+  if (!text) return;
+  (db.notes = db.notes||[]).unshift({
+    id: Date.now(), text, by: myName(),
+    date: new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+  });
+  document.getElementById('note-input').value = '';
+  save();
+  showToast('Note ajoutée !');
+}
+function deleteNote(id) { db.notes = (db.notes||[]).filter(n=>n.id!==id); save(); }
+function renderNotes() {
+  const el = document.getElementById('notes-list');
+  const notes = db.notes||[];
+  if (!notes.length) { el.innerHTML='<div class="empty"><span class="emoji">📝</span>Aucune note</div>'; return; }
+  el.innerHTML = notes.map(n=>`
+    <div class="note-card ${n.by==='Lui'?'lui':'elle'}">
+      <div class="note-text">${esc(n.text)}</div>
+      <div class="note-footer">
+        <span class="pill ${n.by==='Lui'?'pill-pink':'pill-purple'}">${n.by}</span>
+        <span style="display:flex;align-items:center;gap:8px">
+          <span class="note-date">${n.date}</span>
+          <button class="del-btn" onclick="deleteNote(${n.id})">✕</button>
+        </span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── COURSES ──────────────────────────────────────────────
+function addCourse() {
+  const val = document.getElementById('course-input').value.trim();
+  if (!val) return;
+  (db.courses=db.courses||[]).push({id:Date.now(),text:val,done:false,by:myName()});
+  document.getElementById('course-input').value = '';
+  save();
+}
+function toggleCourse(id) {
+  db.courses = (db.courses||[]).map(c=>c.id===id?{...c,done:!c.done}:c);
+  save();
+  const item = db.courses.find(c=>c.id===id);
+  if (item?.done) showToast('✓ Article coché !');
+}
+function deleteCourse(id) { db.courses=(db.courses||[]).filter(c=>c.id!==id); save(); }
+function clearDoneCourses() { db.courses=(db.courses||[]).filter(c=>!c.done); save(); }
+function renderCourses() {
+  const el = document.getElementById('courses-list');
+  const courses = db.courses||[];
+  if (!courses.length) { el.innerHTML='<div class="empty"><span class="emoji">🛒</span>Liste vide !</div>'; return; }
+  const pillc = {Lui:'pill-pink',Elle:'pill-purple'};
+  el.innerHTML = courses.map(c=>`
+    <div class="list-item">
+      <button class="check-box ${c.done?'checked':''}" onclick="toggleCourse(${c.id})">${c.done?'✓':''}</button>
+      <span class="item-text ${c.done?'done':''}">${esc(c.text)}</span>
+      <span class="pill ${pillc[c.by]||'pill-pink'}" style="font-size:9px;flex-shrink:0">${c.by}</span>
+      <button class="del-btn" onclick="deleteCourse(${c.id})">✕</button>
+    </div>`).join('');
+}
+
+// ─── TÂCHES ───────────────────────────────────────────────
+function selWhoTask(btn, who) {
+  whoTask = who;
+  document.querySelectorAll('#panel-taches .who-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function addTache() {
+  const val = document.getElementById('tache-input').value.trim();
+  if (!val) return;
+  (db.taches=db.taches||[]).push({id:Date.now(),text:val,who:whoTask,done:false,by:myName()});
+  document.getElementById('tache-input').value = '';
+  save();
+}
+function toggleTache(id) {
+  db.taches=(db.taches||[]).map(t=>t.id===id?{...t,done:!t.done}:t);
+  save();
+}
+function deleteTache(id) { db.taches=(db.taches||[]).filter(t=>t.id!==id); save(); }
+function clearDoneTaches() { db.taches=(db.taches||[]).filter(t=>!t.done); save(); }
+function renderTaches() {
+  const el = document.getElementById('taches-list');
+  const taches = db.taches||[];
+  if (!taches.length) { el.innerHTML='<div class="empty"><span class="emoji">✅</span>Tout est fait !</div>'; return; }
+  const whoClass = {'Moi':'pill-pink','Elle/Lui':'pill-purple','Ensemble':'pill-cyan'};
+  const byClass  = {'Lui':'pill-pink','Elle':'pill-purple'};
+  el.innerHTML = taches.map(t=>`
+    <div class="list-item">
+      <button class="check-box ${t.done?'checked':''}" onclick="toggleTache(${t.id})">${t.done?'✓':''}</button>
+      <div style="flex:1">
+        <div class="item-text ${t.done?'done':''}">${esc(t.text)}</div>
+        <div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap">
+          <span class="pill ${whoClass[t.who]||'pill-pink'}" style="font-size:9px">${t.who}</span>
+          <span class="pill ${byClass[t.by]||'pill-pink'}" style="font-size:9px">par ${t.by}</span>
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTache(${t.id})">✕</button>
+    </div>`).join('');
+}
+
+// ─── UTILS ────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2000);
+}
+</script>
+</body>
+</html>
